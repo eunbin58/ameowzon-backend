@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: push-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: push-worker
+  template:
+    metadata:
+      labels:
+        app: push-worker
+    spec:
+      serviceAccountName: msg-service-sa
+      volumes:
+        - name: aws-iam-token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  audience: sts.amazonaws.com
+                  expirationSeconds: 86400
+                  path: token
+      containers:
+        - name: push-worker
+          image: "<aws-account-id>.dkr.ecr.<region>.amazonaws.com/push-worker:<tag>"
+          env:
+            - name: AWS_ROLE_ARN
+              value: "arn:aws:iam::<aws-account-id>:role/<msg-service-irsa-role>"
+            - name: AWS_WEB_IDENTITY_TOKEN_FILE
+              value: /var/run/secrets/eks.amazonaws.com/serviceaccount/token
+            - name: AWS_STS_REGIONAL_ENDPOINTS
+              value: regional
+          volumeMounts:
+            - name: aws-iam-token
+              mountPath: /var/run/secrets/eks.amazonaws.com/serviceaccount
+              readOnly: true
+          envFrom:
+            - secretRef:
+                name: msg-secret
+            - configMapRef:
+                name: msg-config

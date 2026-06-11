@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: inference-config
+data:
+  AWS_REGION: "<region>"
+
+  DDB_USER_STATUS_TABLE: "your-user-status-table"
+  DDB_FRIENDS_TABLE: "your-user-friends-table"
+  DDB_CRITICAL_CONTACTS_TABLE: "your-critical-contacts-table"
+  DDB_OUTBOX_TABLE: "your-outbox-table"
+  DDB_USER_FRIENDS_GSI: "GSI1"
+
+  CRITICAL_AGENT_QUEUE_URL: "https://sqs.<region>.amazonaws.com/<aws-account-id>/<queue-name>"
+  CRITICAL_AGENT_QUEUE_NAME: "your-critical-agent-queue"
+  CRITICAL_CONTACTS_TTL_DAYS: "7"
+
+  DAILY_STATUS_SYNC_ENABLED: "false"
+  DAILY_STATUS_S3_BUCKET: "<your-s3-bucket>"
+  DAILY_STATUS_S3_PREFIX: "ml/outputs"
+  DAILY_STATUS_SYNC_TIMEZONE: "Asia/Seoul"
+  DAILY_STATUS_SYNC_HOUR: "6"

@@ -1,0 +1,52 @@
+﻿apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: daily-status-sync
+spec:
+  schedule: "0 6 * * *"
+  timeZone: "Asia/Seoul"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      ttlSecondsAfterFinished: 3600
+      backoffLimit: 2
+      template:
+        spec:
+          serviceAccountName: inference-service-sa
+          restartPolicy: OnFailure
+          containers:
+            - name: daily-status-sync
+              image: "<aws-account-id>.dkr.ecr.<region>.amazonaws.com/inference-service:<tag>"
+              imagePullPolicy: IfNotPresent
+              command: ["python", "-m", "services.inference_service.app.jobs.daily_status_sync_job"]
+              env:
+                - name: AWS_STS_REGIONAL_ENDPOINTS
+                  value: regional
+                - name: AWS_DEFAULT_REGION
+                  value: "<region>"
+                - name: AWS_REGION
+                  value: "<region>"
+                - name: AWS_ROLE_ARN
+                  value: "arn:aws:iam::<aws-account-id>:role/<inference-service-irsa-role>"
+                - name: AWS_WEB_IDENTITY_TOKEN_FILE
+                  value: /var/run/secrets/eks.amazonaws.com/serviceaccount/token
+              envFrom:
+                - configMapRef:
+                    name: inference-config
+              volumeMounts:
+                - name: aws-iam-token
+                  mountPath: /var/run/secrets/eks.amazonaws.com/serviceaccount
+                  readOnly: true
+          volumes:
+            - name: aws-iam-token
+              projected:
+                sources:
+                  - serviceAccountToken:
+                      audience: sts.amazonaws.com
+                      expirationSeconds: 86400
+                      path: token
+
+
+

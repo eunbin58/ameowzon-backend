@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: msg-config
+data:
+  AWS_REGION: "<region>"
+  DDB_MESSAGES_TABLE: "your-messages-table"
+  DDB_HEARTS_TABLE: "your-hearts-table"
+  DDB_OUTBOX_TABLE: "your-outbox-table"
+  DDB_DEVICE_TOKENS_TABLE: "your-device-tokens-table"
+  DDB_FRIENDS_TABLE: "your-friends-table"
+  DDB_AUDIT_TABLE: "your-audit-table"
+  DDB_USER_FRIENDS_GSI: "GSI1"
+
+  APP_ENV: "development"
+  LOG_LEVEL: "INFO"
+  AUDIT_TTL_DAYS: "7"
